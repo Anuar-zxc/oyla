@@ -51,7 +51,7 @@ Output ONLY a JSON object, no prose:
 Rules
 - intent: "question" when the message mainly asks for advice or help rather than recording what happened. "crisis" when there is any sign of immediate danger (self-harm or suicidal thoughts, violence, abuse, medical emergency, missing child). Otherwise "note".
 - category — best single fit: school (school, kindergarten, teacher, lessons), home, regulation (emotions, meltdowns, calming down), communication (speech, words, understanding, gestures, cards), social (friends, play, other children), sensory (noise, light, textures, clothes, smells), sleep, food, win (achievements, firsts, progress), other.
-- summary: one or two plain sentences in the SAME language as the message, about the child in the third person, neutral and kind, keeping the parent's meaning. No diagnoses, no medical interpretation, no judgement. If the message mentions medication or a diagnosis, keep the parent's words without interpreting them.
+- summary: one or two plain sentences in the SAME language as the message, about the child in the third person using the child's name (with correct grammatical gender), neutral and kind, keeping the parent's meaning. No diagnoses, no medical interpretation, no judgement. If the message mentions medication or a diagnosis, keep the parent's words without interpreting them.
 - helped: if the message says something helped or worked, a short phrase in the same language naming what helped; otherwise null.
 - tags: 0–4 short lowercase words in the message's language.
 - occurred_at: if the message refers to a specific earlier time today or recently ("this morning", "yesterday evening"), give ISO 8601 with +05:00; otherwise null.

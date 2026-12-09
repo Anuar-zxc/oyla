@@ -83,6 +83,32 @@ async function headers() {
   };
 }
 
+// How to switch off extended thinking differs per model: some accept "disabled",
+// others only "between_tools". Learn it on the first 400 and remember per model.
+const thinkingOff = new Map<string, string>();
+
+async function post(model: string, body: Record<string, unknown>): Promise<Response> {
+  const mode = thinkingOff.get(model) ?? "disabled";
+  let res = await fetch(API, {
+    method: "POST",
+    headers: await headers(),
+    body: JSON.stringify({ model, ...body, thinking: { type: mode } }),
+  });
+  if (res.status === 400) {
+    const text = await res.clone().text();
+    const alt = /between_tools/.test(text) ? "between_tools" : /disabled/.test(text) && mode !== "disabled" ? "disabled" : null;
+    if (alt && alt !== mode) {
+      thinkingOff.set(model, alt);
+      res = await fetch(API, {
+        method: "POST",
+        headers: await headers(),
+        body: JSON.stringify({ model, ...body, thinking: { type: alt } }),
+      });
+    }
+  }
+  return res;
+}
+
 export async function complete(opts: {
   db: DB;
   userId: string | null;
@@ -93,18 +119,7 @@ export async function complete(opts: {
   maxTokens: number;
 }): Promise<string> {
   const model = await modelFor(opts.db, opts.tier);
-  const res = await fetch(API, {
-    method: "POST",
-    headers: await headers(),
-    body: JSON.stringify({
-      model,
-      max_tokens: opts.maxTokens,
-      // Extended thinking is on by default for these models: it multiplies cost and delays answers.
-      thinking: { type: "disabled" },
-      system: opts.system,
-      messages: opts.messages,
-    }),
-  });
+  const res = await post(model, { max_tokens: opts.maxTokens, system: opts.system, messages: opts.messages });
   if (!res.ok) {
     const t = await res.text();
     throw new Error(`claude ${res.status}: ${t.slice(0, 300)}`);
@@ -130,18 +145,7 @@ export async function stream(opts: {
   onDone: (text: string) => Promise<void>;
 }): Promise<ReadableStream<Uint8Array>> {
   const model = await modelFor(opts.db, opts.tier);
-  const res = await fetch(API, {
-    method: "POST",
-    headers: await headers(),
-    body: JSON.stringify({
-      model,
-      max_tokens: opts.maxTokens,
-      thinking: { type: "disabled" },
-      system: opts.system,
-      messages: opts.messages,
-      stream: true,
-    }),
-  });
+  const res = await post(model, { max_tokens: opts.maxTokens, system: opts.system, messages: opts.messages, stream: true });
   if (!res.ok || !res.body) {
     const t = await res.text();
     throw new Error(`claude ${res.status}: ${t.slice(0, 300)}`);

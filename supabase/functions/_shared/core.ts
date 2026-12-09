@@ -50,13 +50,14 @@ export async function fileNote(opts: {
     const g = await guard(opts.sa, opts.userId);
     if (g === "ok") {
       try {
+        const { data: kid } = await opts.sa.from("children").select("name").eq("id", opts.childId).maybeSingle();
         const out = await complete({
           db: opts.sa,
           userId: opts.userId,
           kind: "capture",
           tier: "fast",
           system: captureSystem(),
-          messages: [{ role: "user", content: opts.text.slice(0, 6000) }],
+          messages: [{ role: "user", content: `Child's name: ${kid?.name ?? "unknown"}\n\nMessage:\n${opts.text.slice(0, 6000)}` }],
           maxTokens: 700,
         });
         parsed = parseJson<Capture>(out);
