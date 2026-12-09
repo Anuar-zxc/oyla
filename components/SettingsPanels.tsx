@@ -71,7 +71,7 @@ export function SettingsPanels({
     setErr(null);
     const sb = supabaseBrowser();
     const { data } = await sb.auth.getSession();
-    const res = await fetch(`${FUNCTIONS_URL}/account`, {
+    const res = await fetch(`${FUNCTIONS_URL}/ai`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token}`, apikey: SUPABASE_ANON_KEY },
       body: JSON.stringify({ action: "delete" }),

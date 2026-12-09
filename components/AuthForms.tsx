@@ -103,7 +103,7 @@ export function SignupForm() {
           if (password.length < 8) return setErr(d.auth.errWeak);
           setBusy(true);
           setErr(null);
-          const res = await fetch(`${FUNCTIONS_URL}/account`, {
+          const res = await fetch(`${FUNCTIONS_URL}/ai`, {
             method: "POST",
             headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
             body: JSON.stringify({ action: "signup", email, password, name, locale }),
