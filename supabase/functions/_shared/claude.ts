@@ -158,39 +158,45 @@ export async function stream(opts: {
   let buf = "";
   return new ReadableStream<Uint8Array>({
     async pull(controller) {
-      const { value, done } = await reader.read();
-      if (done) {
-        try {
-          await logUsage(opts.db, opts.userId, opts.kind, opts.tier, model, usage);
-          await opts.onDone(full.trim());
-        } finally {
-          controller.close();
-        }
-        return;
-      }
-      buf += dec.decode(value, { stream: true });
-      const lines = buf.split("\n");
-      buf = lines.pop() ?? "";
-      for (const line of lines) {
-        if (!line.startsWith("data:")) continue;
-        const raw = line.slice(5).trim();
-        if (!raw || raw === "[DONE]") continue;
-        try {
-          const ev = JSON.parse(raw);
-          if (ev.type === "message_start" && ev.message?.usage) {
-            const u = ev.message.usage;
-            usage.input_tokens = u.input_tokens ?? 0;
-            usage.cache_creation_input_tokens = u.cache_creation_input_tokens ?? 0;
-            usage.cache_read_input_tokens = u.cache_read_input_tokens ?? 0;
-          } else if (ev.type === "content_block_delta" && ev.delta?.type === "text_delta") {
-            full += ev.delta.text;
-            controller.enqueue(enc.encode(ev.delta.text));
-          } else if (ev.type === "message_delta" && ev.usage) {
-            usage.output_tokens = ev.usage.output_tokens ?? usage.output_tokens;
+      // Read until something is enqueued: a pull that enqueues nothing is never called again.
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) {
+          try {
+            await logUsage(opts.db, opts.userId, opts.kind, opts.tier, model, usage);
+            await opts.onDone(full.trim());
+          } finally {
+            controller.close();
           }
-        } catch {
-          // ignore keep-alive and partial frames
+          return;
         }
+        let sent = false;
+        buf += dec.decode(value, { stream: true });
+        const lines = buf.split("\n");
+        buf = lines.pop() ?? "";
+        for (const line of lines) {
+          if (!line.startsWith("data:")) continue;
+          const raw = line.slice(5).trim();
+          if (!raw || raw === "[DONE]") continue;
+          try {
+            const ev = JSON.parse(raw);
+            if (ev.type === "message_start" && ev.message?.usage) {
+              const u = ev.message.usage;
+              usage.input_tokens = u.input_tokens ?? 0;
+              usage.cache_creation_input_tokens = u.cache_creation_input_tokens ?? 0;
+              usage.cache_read_input_tokens = u.cache_read_input_tokens ?? 0;
+            } else if (ev.type === "content_block_delta" && ev.delta?.type === "text_delta") {
+              full += ev.delta.text;
+              controller.enqueue(enc.encode(ev.delta.text));
+              sent = true;
+            } else if (ev.type === "message_delta" && ev.usage) {
+              usage.output_tokens = ev.usage.output_tokens ?? usage.output_tokens;
+            }
+          } catch {
+            // ignore keep-alive and partial frames
+          }
+        }
+        if (sent) return;
       }
     },
     cancel() {

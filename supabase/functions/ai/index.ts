@@ -99,7 +99,15 @@ Deno.serve(async (req) => {
           .eq("child_id", childId)
           .order("created_at", { ascending: false })
           .limit(12);
-        const history = ((hist as Msg[]) ?? []).reverse();
+        // Keep only answered turns, so a question that failed earlier does not leak into this answer.
+        const rows = ((hist as Msg[]) ?? []).reverse();
+        const history: Msg[] = [];
+        for (let i = 0; i + 1 < rows.length; i++) {
+          if (rows[i].role === "user" && rows[i + 1].role === "assistant") {
+            history.push(rows[i], rows[i + 1]);
+            i++;
+          }
+        }
         await sa.from("chat_messages").insert({ user_id: uid, child_id: childId, role: "user", content: message, channel: "web" });
         const s = await stream({
           db: sa,
