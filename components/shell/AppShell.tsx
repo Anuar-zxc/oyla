@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "../Logo";
 import { LangSwitcher } from "../LangSwitcher";
+import { ThemeToggle } from "../ThemeToggle";
 import { ChildSwitcher } from "./ChildSwitcher";
 import { HelpLink, NavList } from "./NavList";
 import { MobileBar } from "./MobileBar";
@@ -34,7 +35,10 @@ export function AppShell({
         <nav aria-label="Main" className="flex-1">
           <NavList items={nav} />
         </nav>
-        <LangSwitcher />
+        <div className="flex flex-wrap items-center gap-2">
+          <LangSwitcher compact />
+          <ThemeToggle />
+        </div>
       </aside>
 
       <div className="min-w-0">

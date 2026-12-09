@@ -93,6 +93,27 @@ export function QuickCapture({
 
   return (
     <div className="rounded-[var(--radius-card)] border border-line bg-surface p-3 shadow-[var(--shadow-soft)] sm:p-4">
+      <div className="-mx-1 mb-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+        {d.capture.starters.map((s) => (
+          <button
+            key={s}
+            type="button"
+            onClick={() => {
+              setText((prev) => (prev ? `${prev.trimEnd()}\n${s}` : s));
+              requestAnimationFrame(() => {
+                const el = ref.current;
+                if (el) {
+                  el.focus();
+                  el.setSelectionRange(el.value.length, el.value.length);
+                }
+              });
+            }}
+            className="min-h-8 shrink-0 cursor-pointer rounded-full border border-line bg-surface-2/60 px-3 text-[13px] text-ink-2 transition-colors hover:border-line-strong hover:text-ink"
+          >
+            {s.replace(/[:\s]+$/, "")}
+          </button>
+        ))}
+      </div>
       <label htmlFor="capture" className="sr-only">
         {d.home.captureTitle}
       </label>

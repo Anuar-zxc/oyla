@@ -5,7 +5,7 @@ import { PatternsPanel } from "@/components/PatternsPanel";
 import { EmptyState, PageHeader, cx } from "@/components/ui";
 import { getNames, getSupabase, requireChild, requireUser } from "@/lib/data";
 import { getDict } from "@/lib/i18n/server";
-import { CATEGORIES, isCategory } from "@/lib/categories";
+import { CATEGORIES, CATEGORY_BAR, isCategory } from "@/lib/categories";
 import { dayKey, relativeDay } from "@/lib/format";
 import type { Entry } from "@/lib/types";
 
@@ -82,10 +82,16 @@ export default async function StoryPage({ searchParams }: { searchParams: Promis
             <div className="flex flex-col gap-7">
               {groups.map((g) => (
                 <section key={g.key} className="relative">
-                  <h2 className="mb-3 font-display text-base font-semibold capitalize text-ink-2">{g.label}</h2>
-                  <div className="flex flex-col gap-3">
+                  <h2 className="sticky top-[60px] z-10 mb-3 inline-flex rounded-full border border-line bg-bg/90 px-3 py-1 font-display text-[15px] font-semibold capitalize text-ink-2 backdrop-blur lg:top-3">
+                    {g.label}
+                  </h2>
+                  <div className="relative flex flex-col gap-3 pl-6">
+                    <span aria-hidden className="stitch absolute bottom-3 left-[7px] top-3 w-[2px]" />
                     {g.items.map((e) => (
-                      <EntryCard key={e.id} entry={e} names={names} me={user.id} canDelete={access.family} />
+                      <div key={e.id} className="relative">
+                        <span aria-hidden className={cx("absolute -left-[23px] top-[22px] size-3 rounded-full ring-4 ring-bg", CATEGORY_BAR[e.category])} />
+                        <EntryCard entry={e} names={names} me={user.id} canDelete={access.family} />
+                      </div>
                     ))}
                   </div>
                 </section>

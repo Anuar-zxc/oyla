@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { LangSwitcher } from "./LangSwitcher";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function AuthFrame({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
   return (
@@ -9,7 +10,12 @@ export function AuthFrame({ title, sub, children }: { title: string; sub?: strin
         <Link href="/" aria-label="Oyla">
           <Logo />
         </Link>
-        <LangSwitcher compact />
+        <div className="flex items-center gap-2">
+          <LangSwitcher compact />
+          <div className="hidden sm:block">
+            <ThemeToggle />
+          </div>
+        </div>
       </header>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 pb-16 pt-6">
         <h1 className="text-[30px] font-semibold">{title}</h1>

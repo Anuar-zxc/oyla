@@ -28,7 +28,9 @@ export function NavList({ items, onNavigate }: { items: { key: NavKey; href: str
               aria-current={active ? "page" : undefined}
               className={cx(
                 "flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] transition-colors",
-                active ? "bg-primary-soft font-medium text-primary" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
+                active
+                  ? "relative bg-primary-soft font-medium text-primary before:absolute before:inset-y-2.5 before:-left-1 before:w-[3px] before:rounded-full before:bg-clay"
+                  : "text-ink-2 hover:bg-surface-2 hover:text-ink",
               )}
             >
               <Icon aria-hidden className="size-[18px] shrink-0" strokeWidth={active ? 2.2 : 1.8} />

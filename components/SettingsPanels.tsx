@@ -10,6 +10,7 @@ import { signOut } from "@/app/actions";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { BOT_USERNAME, FUNCTIONS_URL, SUPABASE_ANON_KEY } from "@/lib/env";
 import { LangSwitcher } from "./LangSwitcher";
+import { ThemeToggle } from "./ThemeToggle";
 import { Button, Field, Input } from "./ui";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -109,6 +110,8 @@ export function SettingsPanels({
         <div className="mt-5">
           <p className="mb-2 text-sm font-medium">{s.language}</p>
           <LangSwitcher />
+          <p className="mb-2 mt-5 text-sm font-medium">{d.theme.label}</p>
+          <ThemeToggle />
         </div>
       </Section>
 

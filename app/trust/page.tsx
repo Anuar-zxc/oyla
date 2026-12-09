@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { LangSwitcher } from "@/components/LangSwitcher";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { getDict } from "@/lib/i18n/server";
 
 export async function generateMetadata() {
@@ -16,7 +17,10 @@ export default async function TrustPage() {
         <Link href="/" aria-label="Oyla">
           <Logo />
         </Link>
-        <LangSwitcher compact />
+        <div className="flex items-center gap-2">
+          <LangSwitcher compact />
+          <ThemeToggle />
+        </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 pb-20 pt-8 sm:px-6">
         <h1 className="text-[34px] font-semibold sm:text-[42px]">{d.trust.title}</h1>

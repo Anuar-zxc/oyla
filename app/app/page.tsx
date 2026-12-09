@@ -4,6 +4,8 @@ import { QuickCapture } from "@/components/QuickCapture";
 import { EntryCard } from "@/components/EntryCard";
 import { InsightCard } from "@/components/InsightCard";
 import { EmptyState, SectionTitle } from "@/components/ui";
+import { Shanyrak } from "@/components/Ornament";
+import { fmt } from "@/lib/i18n";
 import { getNames, getProfile, getSupabase, requireChild, requireUser } from "@/lib/data";
 import { getDict } from "@/lib/i18n/server";
 import { fmtDateTime, fmtDate, greetingKey } from "@/lib/format";
@@ -26,6 +28,13 @@ export default async function HomePage() {
   const nowIso = new Date().toISOString();
   const soon = new Date(Date.now() + 14 * 86400_000).toISOString();
 
+  const weekIso = new Date(`${weekStart()}T00:00:00+05:00`).toISOString();
+  const [weekAll, weekWins] = access.story
+    ? await Promise.all([
+        supabase.from("entries").select("id", { count: "exact", head: true }).eq("child_id", child.id).gte("occurred_at", weekIso),
+        supabase.from("entries").select("id", { count: "exact", head: true }).eq("child_id", child.id).eq("category", "win").gte("occurred_at", weekIso),
+      ])
+    : [{ count: 0 }, { count: 0 }];
   const [entriesQ, remindersQ, meetingsQ, tasksQ, goalsQ, insightQ] = await Promise.all([
     access.story
       ? supabase.from("entries").select("*").eq("child_id", child.id).order("occurred_at", { ascending: false }).limit(5)
@@ -64,12 +73,24 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <header>
-        <p className="text-ink-3">{fmtDate(new Date(), locale, { weekday: "long", day: "numeric", month: "long" })}</p>
-        <h1 className="mt-1 text-[30px] font-semibold sm:text-[36px]">
+      <header className="relative overflow-hidden rounded-[24px] border border-line bg-surface px-6 py-7 sm:px-8 sm:py-9">
+        <Shanyrak className="pointer-events-none absolute -right-28 -top-32 size-[360px] text-primary opacity-[0.08]" />
+        <p className="relative text-ink-3 first-letter:uppercase">{fmtDate(new Date(), locale, { weekday: "long", day: "numeric", month: "long" })}</p>
+        <h1 className="relative mt-1 text-[32px] font-semibold leading-tight sm:text-[42px]">
           {d.home[greetingKey()]}
-          {firstName ? `, ${firstName}` : ""}
+          {firstName ? <span className="italic text-primary">, {firstName}</span> : ""}
         </h1>
+        <div className="relative mt-4 flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-2 rounded-full bg-clay-soft py-1 pl-1 pr-3 text-sm font-medium text-clay">
+            <span className="grid size-6 place-items-center rounded-full bg-surface font-display text-xs font-semibold">{child.name.slice(0, 1).toUpperCase()}</span>
+            {child.name}
+          </span>
+          {access.story ? (
+            <span className="rounded-full bg-surface-2 px-3 py-1 text-sm text-ink-2">
+              {fmt(d.home.weekStats, { n: weekAll.count ?? 0, w: weekWins.count ?? 0 })}
+            </span>
+          ) : null}
+        </div>
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">

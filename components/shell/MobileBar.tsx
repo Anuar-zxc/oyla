@@ -9,6 +9,7 @@ import type { NavKey } from "./nav";
 import { HelpLink, NavList, isActive } from "./NavList";
 import { cx } from "../ui";
 import { LangSwitcher } from "../LangSwitcher";
+import { ThemeToggle } from "../ThemeToggle";
 
 export function MobileBar({
   items,
@@ -97,8 +98,9 @@ export function MobileBar({
             </div>
             <HelpLink className="mb-3" />
             <NavList items={items} onNavigate={() => setOpen(false)} />
-            <div className="mt-4">
+            <div className="mt-4 flex flex-wrap items-center gap-2">
               <LangSwitcher />
+              <ThemeToggle />
             </div>
           </div>
         </div>
