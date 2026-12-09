@@ -1,6 +1,6 @@
 import { cx } from "./ui";
 
-/** Shañyraq — the crown of the yurt, the symbol of a family home. */
+/** Shañyraq — the crown of the yurt and the sun on Kazakhstan's flag. */
 export function Mark({ className }: { className?: string }) {
   const poles = Array.from({ length: 16 }, (_, i) => {
     const a = (i / 16) * Math.PI * 2;
@@ -22,11 +22,20 @@ export function Mark({ className }: { className?: string }) {
   );
 }
 
+/** App-icon style badge: golden sun shañyraq on a sky gradient. */
+export function MarkBadge({ className }: { className?: string }) {
+  return (
+    <span className={cx("bg-sky-gradient grid size-9 shrink-0 place-items-center rounded-xl text-sun shadow-[0_8px_18px_-8px_rgba(11,111,176,0.7)]", className)}>
+      <Mark className="size-[78%]" />
+    </span>
+  );
+}
+
 export function Logo({ className }: { className?: string }) {
   return (
-    <span className={cx("inline-flex items-center gap-2 text-primary", className)}>
-      <Mark />
-      <span className="font-display text-[22px] font-semibold tracking-tight text-ink">Oyla</span>
+    <span className={cx("inline-flex items-center gap-2.5", className)}>
+      <MarkBadge />
+      <span className="font-display text-[22px] font-bold tracking-tight text-ink">Oyla</span>
     </span>
   );
 }

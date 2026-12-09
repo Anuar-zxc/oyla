@@ -12,7 +12,7 @@ export async function generateMetadata() {
 export default async function TrustPage() {
   const { d } = await getDict();
   return (
-    <div className="paper-grain min-h-dvh">
+    <div className="min-h-dvh">
       <header className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4 sm:px-6">
         <Link href="/" aria-label="Oyla">
           <Logo />

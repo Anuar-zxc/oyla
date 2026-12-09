@@ -22,7 +22,7 @@ export function ThemeToggle({ className }: { className?: string }) {
     document.documentElement.dataset.theme = t;
     document.cookie = `${THEME_COOKIE}=${t}; path=/; max-age=31536000; samesite=lax`;
     const dark = t === "dark" || (t === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#121817" : "#f6f2ea");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0a1422" : "#f4f8fc");
   }
 
   return (

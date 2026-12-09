@@ -65,7 +65,7 @@ export function MobileBar({
             <Link
               href="/app/story?new=1"
               aria-label={d.nav.capture}
-              className="mx-1 -mt-4 grid size-14 shrink-0 place-items-center self-start rounded-2xl bg-primary text-primary-ink shadow-[var(--shadow-soft)]"
+              className="bg-sky-gradient mx-1 -mt-5 grid size-14 shrink-0 place-items-center self-start rounded-2xl text-white shadow-[var(--shadow-lg)] ring-4 ring-bg"
             >
               <PenLine aria-hidden className="size-6" />
             </Link>

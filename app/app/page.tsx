@@ -73,20 +73,21 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <header className="relative overflow-hidden rounded-[24px] border border-line bg-surface px-6 py-7 sm:px-8 sm:py-9">
-        <Shanyrak className="pointer-events-none absolute -right-28 -top-32 size-[360px] text-primary opacity-[0.08]" />
-        <p className="relative text-ink-3 first-letter:uppercase">{fmtDate(new Date(), locale, { weekday: "long", day: "numeric", month: "long" })}</p>
-        <h1 className="relative mt-1 text-[32px] font-semibold leading-tight sm:text-[42px]">
+      <header className="bg-sky-gradient relative isolate overflow-hidden rounded-[28px] px-6 py-7 text-white shadow-[var(--shadow-lg)] sm:px-9 sm:py-10">
+        <span aria-hidden className="blob drift right-[10%] top-[-80px] -z-10 size-[260px] bg-[#ffd75e] opacity-40" />
+        <Shanyrak spin className="pointer-events-none absolute -right-24 -top-28 -z-10 size-[400px] text-sun opacity-60" />
+        <p className="text-white/80 first-letter:uppercase">{fmtDate(new Date(), locale, { weekday: "long", day: "numeric", month: "long" })}</p>
+        <h1 className="mt-1 text-[32px] font-extrabold leading-tight sm:text-[44px]">
           {d.home[greetingKey()]}
-          {firstName ? <span className="italic text-primary">, {firstName}</span> : ""}
+          {firstName ? <span className="text-sun">, {firstName}</span> : ""}
         </h1>
-        <div className="relative mt-4 flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-2 rounded-full bg-clay-soft py-1 pl-1 pr-3 text-sm font-medium text-clay">
-            <span className="grid size-6 place-items-center rounded-full bg-surface font-display text-xs font-semibold">{child.name.slice(0, 1).toUpperCase()}</span>
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/20 py-1 pl-1 pr-3 text-sm font-semibold backdrop-blur">
+            <span className="grid size-6 place-items-center rounded-full bg-sun font-display text-xs font-bold text-[#2b1d00]">{child.name.slice(0, 1).toUpperCase()}</span>
             {child.name}
           </span>
           {access.story ? (
-            <span className="rounded-full bg-surface-2 px-3 py-1 text-sm text-ink-2">
+            <span className="rounded-full bg-white/15 px-3 py-1 text-sm font-medium backdrop-blur">
               {fmt(d.home.weekStats, { n: weekAll.count ?? 0, w: weekWins.count ?? 0 })}
             </span>
           ) : null}

@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/literata/opsz.css";
-import "@fontsource/golos-text/400.css";
-import "@fontsource/golos-text/500.css";
-import "@fontsource/golos-text/600.css";
+import "@fontsource-variable/geologica/wght.css";
+import "@fontsource-variable/onest/wght.css";
 import "./globals.css";
 import { getDict } from "@/lib/i18n/server";
 import { I18nProvider } from "@/lib/i18n/client";
@@ -20,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export async function generateViewport(): Promise<Viewport> {
   const t = (await cookies()).get(THEME_COOKIE)?.value;
-  return { themeColor: t === "dark" ? "#121817" : "#f6f2ea", width: "device-width", initialScale: 1 };
+  return { themeColor: t === "dark" ? "#0a1422" : "#f4f8fc", width: "device-width", initialScale: 1 };
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

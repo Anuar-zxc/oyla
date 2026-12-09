@@ -5,17 +5,18 @@ export function cx(...parts: Array<string | false | null | undefined>) {
   return parts.filter(Boolean).join(" ");
 }
 
-type Variant = "primary" | "secondary" | "ghost" | "danger" | "clay";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "clay" | "sun";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-[background-color,color,border-color,transform] duration-150 active:translate-y-px disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none whitespace-nowrap";
+  "inline-flex items-center justify-center gap-2 rounded-2xl font-semibold transition-[background-color,color,border-color,transform,box-shadow] duration-150 active:translate-y-px disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none whitespace-nowrap";
 const variants: Record<Variant, string> = {
-  primary: "bg-primary text-primary-ink hover:bg-primary-hover",
+  primary: "bg-primary text-primary-ink shadow-[0_10px_24px_-10px_rgba(11,111,176,0.65)] hover:bg-primary-hover hover:-translate-y-px",
   secondary: "bg-surface text-ink border border-line-strong hover:border-ink-3 hover:bg-surface-2",
   ghost: "text-ink-2 hover:text-ink hover:bg-surface-2",
   danger: "bg-danger text-white hover:opacity-90",
   clay: "bg-clay-soft text-clay hover:brightness-95",
+  sun: "bg-sun text-[#2b1d00] shadow-[0_10px_24px_-10px_rgba(255,170,0,0.7)] hover:brightness-105 hover:-translate-y-px",
 };
 const sizes: Record<Size, string> = {
   sm: "min-h-9 px-3 text-sm",
@@ -167,7 +168,7 @@ export function PageHeader({
   return (
     <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="max-w-2xl">
-        <h1 className="text-[28px] font-semibold text-ink sm:text-[32px]">{title}</h1>
+        <h1 className="text-[28px] font-bold text-ink sm:text-[34px]">{title}</h1>
         {sub ? <p className="mt-1.5 text-ink-2">{sub}</p> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}

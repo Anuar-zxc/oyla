@@ -29,7 +29,7 @@ export function ChildSwitcher({ items, activeId }: { items: ChildLite[]; activeI
         {d.nav.child}
       </label>
       <div className="flex items-center gap-2.5 rounded-xl border border-line bg-surface px-2.5 py-1.5">
-        <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-clay-soft font-display text-[15px] font-semibold text-clay">
+        <span aria-hidden className="bg-sky-gradient grid size-8 shrink-0 place-items-center rounded-full font-display text-[15px] font-bold text-sun">
           {active?.name.slice(0, 1).toUpperCase()}
         </span>
         <span className="min-w-0 flex-1">
