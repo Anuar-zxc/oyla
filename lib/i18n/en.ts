@@ -118,6 +118,18 @@ const en: Dict = {
       },
     ],
     villageNote: "Teachers, tutors and relatives use Oyla for free. Only the family pays.",
+    demoNote: "Covered his ears in music class today, stayed till the end with headphones. Meeting with the tutor Friday 3pm",
+    demoSaved: "Saved to “School” · reminder: Friday, 3pm",
+    demoHelped: "Headphones helped him stay through the lesson",
+    demoEntries: [
+      { cat: "win", text: "Packed his school bag himself — first time with no prompts" },
+      { cat: "regulation", text: "Hard to settle before bed. A warm blanket and quiet music helped" },
+    ],
+    tgDemo: [
+      { me: true, text: "Meltdown this morning: we took a different road to school" },
+      { me: false, text: "Saved to “Feelings and regulation”. Unexpected changes are hard — tomorrow you could show the route on a map beforehand." },
+      { me: true, text: "How do I explain that his teacher is off sick?" },
+    ],
     finalTitle: "Start with one note",
     finalText: "Tell Oyla how today went. It will gather the rest.",
     footerTrust: "Trust and data",
