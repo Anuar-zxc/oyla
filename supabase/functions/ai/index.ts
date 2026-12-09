@@ -111,7 +111,7 @@ Deno.serve(async (req) => {
             { type: "text", text: ctx?.text ?? "CHILD CONTEXT: none", cache_control: { type: "ephemeral" } },
           ],
           messages: [...history, { role: "user", content: message }],
-          maxTokens: 900,
+          maxTokens: 1300,
           onDone: async (text) => {
             if (text) await sa.from("chat_messages").insert({ user_id: uid, child_id: childId, role: "assistant", content: text, channel: "web" });
           },
@@ -151,7 +151,7 @@ Deno.serve(async (req) => {
           tier: "smart",
           system: briefSystem(lang),
           messages: [{ role: "user", content: `${meeting}\n\n${ctx?.text ?? ""}` }],
-          maxTokens: 1100,
+          maxTokens: 1600,
         });
         await db.from("meetings").update({ brief, brief_at: new Date().toISOString() }).eq("id", mid);
         return json({ ok: true, brief });
@@ -180,7 +180,7 @@ Deno.serve(async (req) => {
           tier: "smart",
           system: reportSystem(rlang, AUDIENCE[audience]),
           messages: [{ role: "user", content: `Period: ${from ?? "start"} — ${to ?? "today"}\n\n${ctx?.text ?? ""}` }],
-          maxTokens: 1800,
+          maxTokens: 2600,
         });
         const { data: report } = await sa
           .from("reports")
@@ -204,7 +204,7 @@ Deno.serve(async (req) => {
           tier: "smart",
           system: patternsSystem(lang),
           messages: [{ role: "user", content: ctx?.text ?? "" }],
-          maxTokens: 1000,
+          maxTokens: 1400,
         });
         return json({ ok: true, content });
       }

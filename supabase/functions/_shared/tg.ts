@@ -60,7 +60,16 @@ export async function downloadFile(fileId: string): Promise<{ bytes: Uint8Array;
   return { bytes: new Uint8Array(await res.arrayBuffer()), path: file.file_path };
 }
 
+const KK_MONTHS = ["қаң.", "ақп.", "нау.", "сәу.", "мам.", "мау.", "шіл.", "там.", "қыр.", "қаз.", "қар.", "жел."];
+const KK_DAYS = ["жс", "дс", "сс", "ср", "бс", "жм", "сб"];
+
 export function fmtWhen(iso: string, lang: "kk" | "ru" | "en") {
-  const loc = lang === "kk" ? "kk-KZ" : lang === "en" ? "en-GB" : "ru-RU";
+  if (lang === "kk") {
+    const d = new Date(new Date(iso).getTime() + 5 * 3600_000);
+    const hh = String(d.getUTCHours()).padStart(2, "0");
+    const mm = String(d.getUTCMinutes()).padStart(2, "0");
+    return `${KK_DAYS[d.getUTCDay()]}, ${d.getUTCDate()} ${KK_MONTHS[d.getUTCMonth()]}, ${hh}:${mm}`;
+  }
+  const loc = lang === "en" ? "en-GB" : "ru-RU";
   return new Intl.DateTimeFormat(loc, { timeZone: "Asia/Almaty", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 }

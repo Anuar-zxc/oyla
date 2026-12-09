@@ -29,7 +29,8 @@ export const NAV: { key: NavKey; href: string; need?: (a: Access) => boolean }[]
   { key: "settings", href: "/app/settings" },
 ];
 
-export function navFor(a: Access, hasChild: boolean) {
-  if (!hasChild) return NAV.filter((n) => n.key === "settings");
-  return NAV.filter((n) => !n.need || n.need(a));
+/** Plain {key, href} items: safe to pass to client components. */
+export function navFor(a: Access, hasChild: boolean): { key: NavKey; href: string }[] {
+  const list = hasChild ? NAV.filter((n) => !n.need || n.need(a)) : NAV.filter((n) => n.key === "settings");
+  return list.map(({ key, href }) => ({ key, href }));
 }

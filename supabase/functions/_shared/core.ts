@@ -57,8 +57,7 @@ export async function fileNote(opts: {
           tier: "fast",
           system: captureSystem(),
           messages: [{ role: "user", content: opts.text.slice(0, 6000) }],
-          maxTokens: 500,
-          temperature: 0,
+          maxTokens: 700,
         });
         parsed = parseJson<Capture>(out);
         if (!parsed) aiError = "error";
@@ -134,8 +133,7 @@ export async function answer(opts: { db: DB; sa: DB; userId: string; childId: st
       { type: "text", text: ctx?.text ?? "CHILD CONTEXT: none", cache_control: { type: "ephemeral" } },
     ],
     messages: [...history, { role: "user", content: opts.question.slice(0, 4000) }],
-    maxTokens: 900,
-    temperature: 0.5,
+    maxTokens: 1300,
   });
   await opts.sa.from("chat_messages").insert([
     { user_id: opts.userId, child_id: opts.childId, role: "user", content: opts.question.slice(0, 4000), channel: opts.channel },
@@ -167,8 +165,7 @@ export async function extractDocument(opts: { sa: DB; userId: string; docId: str
       tier: "fast",
       system: documentSystem(opts.lang),
       messages: [{ role: "user", content: [block, { type: "text", text: "Read this document and return the JSON." }] }],
-      maxTokens: 1400,
-      temperature: 0,
+      maxTokens: 1800,
     });
     const p = parseJson<{
       doc_type?: string;
@@ -225,7 +222,7 @@ export async function weeklyInsight(opts: { db: DB; sa: DB; userId: string | nul
     tier: "smart",
     system: insightSystem(opts.lang),
     messages: [{ role: "user", content: ctx.text }],
-    maxTokens: 450,
+    maxTokens: 700,
   });
   await opts.sa.from("insights").upsert({ child_id: opts.childId, week_start: ws.date, content }, { onConflict: "child_id,week_start" });
   return content;

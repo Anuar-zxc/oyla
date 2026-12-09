@@ -55,7 +55,9 @@ export default async function Landing() {
             </a>
           </nav>
           <div className="flex items-center gap-2">
-            <LangSwitcher compact className="hidden sm:inline-flex" />
+            <div className="hidden sm:block">
+              <LangSwitcher compact />
+            </div>
             {user ? (
               <Link href="/app" className={buttonClass("primary", "sm")}>
                 {d.nav.home}
@@ -65,9 +67,11 @@ export default async function Landing() {
                 <Link href="/login" className={buttonClass("ghost", "sm")}>
                   {d.common.signIn}
                 </Link>
-                <Link href="/signup" className={buttonClass("primary", "sm", "hidden sm:inline-flex")}>
-                  {L.heroCta}
-                </Link>
+                <span className="hidden sm:block">
+                  <Link href="/signup" className={buttonClass("primary", "sm")}>
+                    {L.heroCta}
+                  </Link>
+                </span>
               </>
             )}
           </div>
@@ -90,7 +94,9 @@ export default async function Landing() {
               </a>
             </div>
             <p className="mt-4 text-sm text-ink-3">{L.heroNote}</p>
-            <LangSwitcher className="mt-6 sm:hidden" />
+            <div className="mt-6 sm:hidden">
+              <LangSwitcher />
+            </div>
           </div>
 
           {/* Product vignette: a real note becoming a filed entry */}

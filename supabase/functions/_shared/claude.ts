@@ -83,7 +83,6 @@ export async function complete(opts: {
   system: string | Block[];
   messages: Msg[];
   maxTokens: number;
-  temperature?: number;
 }): Promise<string> {
   const model = await modelFor(opts.db, opts.tier);
   const res = await fetch(API, {
@@ -92,7 +91,8 @@ export async function complete(opts: {
     body: JSON.stringify({
       model,
       max_tokens: opts.maxTokens,
-      temperature: opts.temperature ?? 0.4,
+      // Extended thinking is on by default for these models: it multiplies cost and delays answers.
+      thinking: { type: "disabled" },
       system: opts.system,
       messages: opts.messages,
     }),
@@ -125,7 +125,14 @@ export async function stream(opts: {
   const res = await fetch(API, {
     method: "POST",
     headers: headers(),
-    body: JSON.stringify({ model, max_tokens: opts.maxTokens, temperature: 0.5, system: opts.system, messages: opts.messages, stream: true }),
+    body: JSON.stringify({
+      model,
+      max_tokens: opts.maxTokens,
+      thinking: { type: "disabled" },
+      system: opts.system,
+      messages: opts.messages,
+      stream: true,
+    }),
   });
   if (!res.ok || !res.body) {
     const t = await res.text();

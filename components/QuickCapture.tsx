@@ -17,6 +17,7 @@ type CaptureResponse = {
   reminders: { title: string; due_at: string }[];
   ai: boolean;
   ai_error?: AIError;
+  crisis?: string | null;
 };
 
 export function QuickCapture({
@@ -64,7 +65,8 @@ export function QuickCapture({
     });
     if (res.ok) {
       setResult(res.data);
-      if (!res.data.ai && res.data.ai_error) setNote(aiErrorText(res.data.ai_error, d));
+      if (res.data.crisis) setNote(res.data.crisis);
+      else if (!res.data.ai && res.data.ai_error) setNote(aiErrorText(res.data.ai_error, d));
     } else {
       // The function was unreachable: save the note as is so nothing gets lost.
       const supabase = supabaseBrowser();
@@ -153,8 +155,13 @@ export function QuickCapture({
         </div>
       ) : null}
       {note ? (
-        <p className="mt-3 text-sm text-ink-3" role="status">
+        <p className={cx("mt-3 whitespace-pre-line text-sm", result?.crisis ? "rounded-xl bg-danger-soft px-3.5 py-3 text-[15px] text-ink" : "text-ink-3")} role="status">
           {note}
+          {result?.crisis ? (
+            <a href="/app/help" className="mt-2 block font-medium text-danger underline">
+              {d.nav.help}
+            </a>
+          ) : null}
         </p>
       ) : null}
     </div>
