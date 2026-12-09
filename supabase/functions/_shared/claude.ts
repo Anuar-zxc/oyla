@@ -1,7 +1,15 @@
-import { config, type DB } from "./supa.ts";
+import { admin, config, type DB } from "./supa.ts";
 
 const API = "https://api.anthropic.com/v1/messages";
-const KEY = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
+let cachedKey: string | null = Deno.env.get("ANTHROPIC_API_KEY") || null;
+
+/** Env secret first, then Supabase Vault (encrypted). */
+export async function apiKey(): Promise<string> {
+  if (cachedKey) return cachedKey;
+  const { data } = await admin().rpc("get_app_secret", { p_name: "anthropic_api_key" });
+  cachedKey = (data as string) || null;
+  return cachedKey ?? "";
+}
 
 export type Tier = "fast" | "smart";
 export type Usage = { input_tokens: number; output_tokens: number; cache_creation_input_tokens?: number; cache_read_input_tokens?: number };
@@ -39,7 +47,7 @@ function almatyDayStartIso() {
 
 /** Per-user daily cap plus a global monthly spend cap, so a $100 key can't be drained. */
 export async function guard(db: DB, userId: string | null): Promise<Guard> {
-  if (!KEY) return "no_key";
+  if (!(await apiKey())) return "no_key";
   const budget = Number(await config(db, "ai_monthly_budget_usd", "80"));
   const { data: spent } = await db.rpc("ai_spend_month");
   if (Number(spent ?? 0) >= budget) return "budget";
@@ -67,9 +75,9 @@ export async function logUsage(db: DB, userId: string | null, kind: string, tier
   });
 }
 
-function headers() {
+async function headers() {
   return {
-    "x-api-key": KEY,
+    "x-api-key": await apiKey(),
     "anthropic-version": "2023-06-01",
     "content-type": "application/json",
   };
@@ -87,7 +95,7 @@ export async function complete(opts: {
   const model = await modelFor(opts.db, opts.tier);
   const res = await fetch(API, {
     method: "POST",
-    headers: headers(),
+    headers: await headers(),
     body: JSON.stringify({
       model,
       max_tokens: opts.maxTokens,
@@ -124,7 +132,7 @@ export async function stream(opts: {
   const model = await modelFor(opts.db, opts.tier);
   const res = await fetch(API, {
     method: "POST",
-    headers: headers(),
+    headers: await headers(),
     body: JSON.stringify({
       model,
       max_tokens: opts.maxTokens,

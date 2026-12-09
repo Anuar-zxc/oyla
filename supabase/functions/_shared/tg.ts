@@ -1,11 +1,24 @@
-const TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
-const API = `https://api.telegram.org/bot${TOKEN}`;
+import { admin } from "./supa.ts";
+
+let cachedToken: string | null = Deno.env.get("TELEGRAM_BOT_TOKEN") || null;
+
+/** Env secret first, then Supabase Vault (encrypted). */
+async function botToken(): Promise<string> {
+  if (cachedToken) return cachedToken;
+  const { data } = await admin().rpc("get_app_secret", { p_name: "telegram_bot_token" });
+  cachedToken = (data as string) || null;
+  return cachedToken ?? "";
+}
 
 export type Button = { text: string; callback_data?: string; url?: string };
 
 export async function tg<T = unknown>(method: string, payload: Record<string, unknown>): Promise<T | null> {
-  if (!TOKEN) return null;
-  const res = await fetch(`${API}/${method}`, {
+  const token = await botToken();
+  if (!token) {
+    console.error("tg: no bot token");
+    return null;
+  }
+  const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -55,7 +68,7 @@ export async function typing(chatId: number, action: "typing" | "upload_document
 export async function downloadFile(fileId: string): Promise<{ bytes: Uint8Array; path: string } | null> {
   const file = await tg<{ file_path?: string; file_size?: number }>("getFile", { file_id: fileId });
   if (!file?.file_path) return null;
-  const res = await fetch(`https://api.telegram.org/file/bot${TOKEN}/${file.file_path}`);
+  const res = await fetch(`https://api.telegram.org/file/bot${await botToken()}/${file.file_path}`);
   if (!res.ok) return null;
   return { bytes: new Uint8Array(await res.arrayBuffer()), path: file.file_path };
 }
